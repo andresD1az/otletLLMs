@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Precio de contratos Quindío</title>
+<meta name="claude:search" content="Calculadora que estima el valor de un contrato público de prestación de servicios en el Quindío. Se elige entidad, categoría, duración y fecha, y muestra un valor estimado con un rango probable en una barra; también compara un valor propio con ese rango. Página blanca con planos grises y un bloque amarillo. Otros nombres: estimador de honorarios, precio de referencia SECOP.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--plane:light-dark(#d8d8d4,#30302d);--soft:light-dark(#55554f,#b9b9b1);--field:light-dark(#fff,#1a1a19);--sun:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(5vw,16px)}
+header,main>*,footer>*{max-width:1240px;margin-inline:auto}
+header{padding-block:28px 20px}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.05;font-weight:500;margin:0 0 8px}
+h2{font-size:21px;line-height:1.2;font-weight:500;margin:0 0 10px}
+p{margin:0;max-width:68ch}
+main{background:var(--plane);padding-block:28px 36px}
+#zona{display:grid;gap:28px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+form{display:grid;gap:16px;align-content:start}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:5px}
+input,select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.nota{font-size:14px;color:var(--soft);margin-top:5px}
+output{display:block}
+#centro{font-size:clamp(40px,7.5vw,84px);line-height:1;font-weight:500;letter-spacing:-.03em;margin:6px 0 30px;font-variant-numeric:tabular-nums}
+#barra{position:relative;height:86px;border-bottom:2px solid var(--ink)}
+#barra.con{height:140px}
+#rango{position:absolute;bottom:0;height:84px;background:var(--sun)}
+#medio,#propio{position:absolute;bottom:0;width:3px;margin-left:-1px;background:#111}
+#medio{height:84px}
+#propio{height:112px;background:var(--ink)}
+#propio span{position:absolute;bottom:100%;white-space:nowrap;font-weight:600;font-size:14px;padding-bottom:3px}
+#ejes{margin-top:12px;font-size:20px}
+#ejes b{font-weight:600;white-space:nowrap}
+#juicio{margin-top:20px;font-size:18px;min-height:3em}
+button{min-height:46px;padding:8px 20px;font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:0;cursor:pointer;margin-top:8px}
+footer{padding-block:32px 48px}
+footer>div{display:grid;gap:28px 48px;grid-template-columns:repeat(3,minmax(0,1fr))}
+a{color:inherit}
+@media(max-width:680px){#zona,footer>div{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1>¿Cuánto debería valer este contrato?</h1>
+<p>Estima contratos de prestación de servicios de entidades del Quindío, a partir de 98.436 contratos de SECOP II firmados entre 2021 y 2026.</p></header>
+<main><div id="zona">
+<form id="datos">
+<div><label for="entidad">Entidad</label><select id="entidad"></select><p class="nota" id="n-entidad"></p></div>
+<div><label for="categoria">Categoría del contrato</label><select id="categoria"></select><p class="nota">Es el código UNSPSC que aparece en SECOP II. Los nombres son una guía: confirma el código.</p></div>
+<div class="par">
+<div><label for="dias">Duración en días</label><input id="dias" type="number" inputmode="numeric" min="1" max="1825" value="120"></div>
+<div><label for="fecha">Fecha de firma</label><input id="fecha" type="date" min="2021-07-01"></div></div>
+<div><label for="modalidad">Modalidad</label><select id="modalidad"></select></div>
+<div><label for="valor">Valor que quieres revisar (opcional)</label><input id="valor" inputmode="numeric" autocomplete="off" placeholder="Por ejemplo, 15.000.000"></div>
+</form>
+<section aria-live="polite">
+<h2>Valor estimado, en pesos</h2>
+<output id="centro">Cargando…</output>
+<div id="barra" hidden><div id="rango"></div><div id="medio"></div><div id="propio" hidden><span></span></div></div>
+<p id="ejes" hidden>Rango probable: de <b id="bajo"></b> a <b id="alto"></b></p>
+<p id="juicio"></p>
+<button id="copiar" type="button" hidden>Copiar resultado</button>
+</section></div></main>
+<footer><div>
+<section><h2>Qué tan bien acierta</h2><p>En 19.462 contratos de servicios de 2026 que no vio al entrenar, la mitad de las estimaciones quedó a menos del 15,1&nbsp;% del valor real. El rango contuvo el valor real en 8 de cada 10.</p></section>
+<section><h2>Cómo leer el resultado</h2><p>Un valor fuera del rango es motivo para revisar, no prueba de irregularidad. El modelo no conoce el objeto del contrato ni el perfil exigido, y ambos cambian el precio.</p></section>
+<section><h2>De dónde salen los datos</h2><p><a href="https://www.datos.gov.co/d/jbjy-vk9h">SECOP II, Contratos Electrónicos</a>, Colombia Compra Eficiente, licencia CC BY-SA 4.0. Extracción del 26 de diciembre de 2026.</p></section>
+</div></footer>
+<script src="modelo.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const CAMPOS = ["entidad", "categoria", "dias", "fecha", "modalidad", "valor"];
+const CLAVE = "contratos-quindio";
+const NOMBRES = {
+  "V1.80111500": "Desarrollo de recursos humanos",
+  "V1.80111600": "Servicios de personal temporal",
+  "V1.80111601": "Asistencia administrativa temporal",
+  "V1.80111607": "Personal jurídico temporal",
+  "V1.80111614": "Personal de ingeniería temporal",
+  "V1.80111700": "Reclutamiento de personal",
+  "V1.80111701": "Contratación de personal",
+  "V1.80161500": "Apoyo gerencial",
+  "V1.84111502": "Contabilidad financiera",
+  "V1.84111600": "Auditoría",
+  "V1.85101600": "Personal de apoyo en salud",
+  "V1.85101601": "Enfermería",
+  "V1.76111500": "Limpieza general de edificios",
+};
+const pesos = v => "$" + Math.round(v).toLocaleString("es-CO");
+const redondo = v => { const e = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 2); return Math.round(v / e) * e; };
+const limpio = s => s.replace(/[\u0080-\u009f]/g, "–").replace(/\s+/g, " ").replace(/-+$/, "").trim();
+const hoy = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+let modelo, texto = "";
+
+const opcion = (v, t) => new Option(t, v);
+const leerValor = () => Number($("valor").value.replace(/\D/g, ""));
+
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(estado())); } catch {}
+}
+const estado = () => Object.fromEntries(CAMPOS.map(c => [c, $(c).value]));
+function poner(e) {
+  for (const c of CAMPOS) {
+    if (e?.[c] == null) continue;
+    const antes = $(c).value;
+    $(c).value = e[c];
+    if ($(c).tagName === "SELECT" && $(c).selectedIndex < 0) $(c).value = antes;
+  }
+}
+
+function aviso(t) {
+  $("centro").textContent = "—";
+  $("juicio").textContent = t;
+  for (const i of ["barra", "ejes", "copiar"]) $(i).hidden = true;
+}
+
+function calcular() {
+  if (!modelo) return;
+  const e = estado(), dias = Number(e.dias);
+  const n = modelo.entidades[e.entidad];
+  $("n-entidad").textContent = n < 100
+    ? `Solo hay ${n} ${n === 1 ? "contrato" : "contratos"} de servicios de esta entidad: toma la estimación con cautela.`
+    : `Aprendió de ${n.toLocaleString("es-CO")} contratos de servicios de esta entidad.`;
+  if (!(dias >= 1 && dias <= 1825)) return aviso("Escribe una duración entre 1 y 1.825 días.");
+  if (!/^\d{4}-\d\d-\d\d$/.test(e.fecha)) return aviso("Elige la fecha de firma.");
+  const r = predecir(modelo, filaDe(modelo, { ...e, dias }));
+  const v = leerValor(), tope = Math.max(r.alto * 1.2, v * 1.1), pc = x => 100 * x / tope + "%";
+  $("centro").textContent = pesos(redondo(r.centro));
+  $("bajo").textContent = pesos(redondo(r.bajo));
+  $("alto").textContent = pesos(redondo(r.alto));
+  $("rango").style.left = pc(r.bajo);
+  $("rango").style.width = pc(r.alto - r.bajo);
+  $("medio").style.left = pc(r.centro);
+  $("propio").hidden = !v;
+  $("barra").classList.toggle("con", !!v);
+  $("propio").style.left = pc(v);
+  const s = $("propio").firstElementChild;
+  s.textContent = "Tu valor";
+  s.style[v / tope > .5 ? "right" : "left"] = 0;
+  s.style[v / tope > .5 ? "left" : "right"] = "auto";
+  const dif = Math.round(100 * Math.abs(v / r.centro - 1));
+  const lado = v > r.centro ? "por encima" : "por debajo";
+  $("juicio").textContent = !v ? `Equivale a ${pesos(redondo(r.centro / dias * 30))} por cada 30 días.`
+    : v > r.alto ? `${pesos(v)} supera el rango: está ${dif} % por encima de lo estimado. Conviene revisar qué lo explica.`
+    : v < r.bajo ? `${pesos(v)} queda por debajo del rango: está ${dif} % por debajo de lo estimado.`
+    : dif === 0 ? `${pesos(v)} coincide con lo estimado.`
+    : `${pesos(v)} está dentro del rango, ${dif} % ${lado} de lo estimado.`;
+  for (const i of ["barra", "ejes", "copiar"]) $(i).hidden = false;
+  texto = `${limpio(e.entidad)}, categoría ${e.categoria.replace("V1.", "")}, ${dias} días, firma ${e.fecha}. Valor estimado: ${$("centro").textContent} COP. Rango probable: ${$("bajo").textContent} a ${$("alto").textContent} COP. ${$("juicio").textContent}`;
+}
+
+async function cargar() {
+  const r = await fetch("modelo.json");
+  if (!r.ok) throw new Error(r.status);
+  const partes = [], lector = r.body.getReader();
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    partes.push(value);
+    bytes += value.length;
+    $("juicio").textContent = `Cargando el modelo: ${(bytes / 1e6).toFixed(1).replace(".", ",")} MB`;
+  }
+  return JSON.parse(await new Blob(partes).text());
+}
+
+async function iniciar(previo) {
+  $("fecha").value = hoy();
+  try { modelo = await cargar(); }
+  catch { return aviso("No se pudo cargar el modelo. Recarga la página."); }
+  $("entidad").append(...Object.keys(modelo.entidades).map(e => opcion(e, limpio(e))));
+  $("categoria").append(...Object.keys(modelo.categorias).filter(c => c.startsWith("V1.")).map(c =>
+    opcion(c, c.replace("V1.", "") + (NOMBRES[c] ? " · " + NOMBRES[c] : ""))));
+  $("modalidad").append(...modelo.niveles.modalidad_de_contratacion.filter(m => m !== "No Definido").map(m => opcion(m, m)));
+  $("categoria").value = "V1.80111600";
+  $("modalidad").value = "Contratación directa";
+  let guardado;
+  try { guardado = JSON.parse(localStorage.getItem(CLAVE)); } catch {}
+  if (guardado) delete guardado.fecha;
+  poner(guardado);
+  poner(previo);
+  calcular();
+}
+
+$("datos").addEventListener("submit", e => e.preventDefault());
+$("datos").addEventListener("input", e => {
+  if (e.target.id === "valor") {
+    const v = leerValor();
+    e.target.value = v ? v.toLocaleString("es-CO") : "";
+  }
+  calcular();
+  guardar();
+});
+$("copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(texto); $("copiar").textContent = "Copiado"; }
+  catch { $("copiar").textContent = "No se pudo copiar"; }
+  setTimeout(() => $("copiar").textContent = "Copiar resultado", 1800);
+});
+
+const hot = window.claude?.hot;
+hot?.snapshot?.(estado);
+hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data);
+}
+</script></body></html>

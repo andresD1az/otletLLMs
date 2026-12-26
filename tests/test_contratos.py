@@ -1,9 +1,15 @@
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
-from contratos.datos import duracion_en_dias, limpiar
+from contratos.datos import VARIABLES, duracion_en_dias, limpiar
 from contratos.evaluar import separar
+from contratos.exportar_web import exportar
 from contratos.modelo import ModeloPrecio, Referencia
 
 
@@ -65,3 +71,26 @@ def test_categorias_nuevas_y_duracion_vacia_no_fallan():
     nuevo = prueba.head(1).assign(nombre_entidad="NUEVA", dias=np.nan)
     assert np.isfinite(ModeloPrecio().ajustar(entrena, valida).predecir(nuevo)).all().all()
     assert np.isfinite(Referencia().ajustar(entrena).predecir(nuevo)).all()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="necesita Node")
+def test_la_pagina_web_calcula_igual_que_python(tmp_path):
+    d = limpiar(crudo())
+    entrena, valida, prueba = separar(d)
+    modelo = ModeloPrecio().ajustar(entrena, valida)
+    prueba = prueba.copy()
+    prueba.iloc[0, prueba.columns.get_loc("dias")] = np.nan
+    prueba.iloc[1, prueba.columns.get_loc("nombre_entidad")] = "NUEVA"
+    (tmp_path / "m.json").write_text(json.dumps(exportar(modelo, d)), "utf-8")
+    prueba[VARIABLES].to_json(tmp_path / "f.json", orient="records")
+    js = Path(__file__).parents[1] / "web" / "modelo.js"
+    codigo = """
+        const [, js, m, f] = process.argv, fs = require("fs");
+        const leer = r => JSON.parse(fs.readFileSync(r));
+        const modelo = leer(m);
+        console.log(JSON.stringify(leer(f).map(x => require(js).predecir(modelo, x))));
+    """
+    salida = subprocess.check_output(
+        ["node", "-e", codigo, str(js), str(tmp_path / "m.json"), str(tmp_path / "f.json")])
+    web = pd.DataFrame(json.loads(salida))[["bajo", "centro", "alto"]]
+    np.testing.assert_allclose(web, modelo.predecir(prueba), rtol=1e-5)

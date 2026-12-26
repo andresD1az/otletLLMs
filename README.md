@@ -20,6 +20,17 @@ python -m contratos.estimar --entidad "MUNICIPIO DE ARMENIA QUINDIO" --categoria
 python -m pytest                                       # pruebas del código
 ```
 
+### Página web
+
+La carpeta `web/` tiene una calculadora que corre el mismo modelo en el navegador, solo para prestación de servicios. Después de entrenar:
+
+```
+python -m contratos.exportar_web datos/contratacion.zip
+python -m http.server --directory web
+```
+
+Luego abre http://localhost:8000.
+
 ### Resultados
 
 Se entrenó con contratos firmados hasta 2025 y se midió con los de 2026 (hasta el 24 de diciembre). La referencia es la tarifa diaria mediana de la entidad y la categoría, multiplicada por la duración.
