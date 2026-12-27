@@ -17,9 +17,18 @@ python -m pytest                               # pruebas del código
 
 `python construir_web.py --solo vuelos` rehace uno solo. `web/datos/` se genera y no se sube.
 
+## Simulador del futuro
+
+La página abre con un simulador que corre 400 futuros del Quindío hasta 2035: pasajeros de El Edén, internet, café, plátano, aguacate y dengue. Se le pregunta "¿qué pasa si…?" o se agregan cambios a mano, y calcula qué tan probable es una meta.
+
+- Cada futuro sigue la tendencia reciente, que pierde 20 % de fuerza al año, más sobresaltos sacados de los cambios que ya ocurrieron. Está en `web/simulacion.js`.
+- El dengue se simula por semana con el contagio estimado de 2024. Supone 2 a 4 semanas entre un caso y el siguiente, según [Siraj y otros, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5536440), y no descuenta a quienes ya se enfermaron.
+- Prueba con el pasado: en 160 simulaciones de cultivos e internet, hechas solo con lo que se sabía en cada momento, el rango del 80 % acertó el 72 % de las veces. A cinco años el error fue 16 %, contra 21 % si nada cambia. A uno y dos años no le gana a esa regla. Pasajeros y dengue tienen muy poca historia para probarlos así.
+- Son escenarios. No incluye precios, empleo ni clima, y cada tema se simula por separado.
+
 ## Asistente
 
-La página abre con un asistente que hace tareas: revisa listas de contratos en Excel o CSV, busca códigos CIIU, consulta pronósticos y escribe documentos en Word. Claude entiende el pedido y redacta; los números salen de los modelos de este repositorio, que corren en el navegador.
+La vista Asistente hace tareas: revisa listas de contratos en Excel o CSV, busca códigos CIIU, consulta pronósticos y escribe documentos en Word. Claude entiende el pedido y redacta; los números salen de los modelos de este repositorio, que corren en el navegador.
 
 - El asistente necesita que la página se abra como artefacto en claude.ai. En `localhost` solo funcionan los botones de la tabla y las demás vistas.
 - Al escribirle, Claude recibe los títulos, las tres primeras filas de la tabla y el resumen del resultado. Los botones "Revisar precios" y "Buscar códigos CIIU" no envían nada.

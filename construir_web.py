@@ -18,6 +18,7 @@ from contratos.modelo import DUDA_MINIMA, ModeloPrecio
 from negocios import modelo as neg
 from pronosticos import colegios, fuentes
 from pronosticos.motor import evaluar
+from simulador import historia
 
 
 def redondo(a, n=1):
@@ -242,6 +243,9 @@ def main():
                                       [a.salida] * len(nombres)):
             print(f"{nombre}: {peso / 1000:,.0f} KB", flush=True)
     resumen(a.salida)
+    futuro = historia.exportar(a.datos, a.salida)
+    (Path(a.salida) / "historia.json").write_text(
+        json.dumps(futuro, ensure_ascii=False, default=lambda v: v.item()), "utf-8")
 
 
 if __name__ == "__main__":

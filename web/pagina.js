@@ -12,7 +12,7 @@ const semana = f => dia(f).toLocaleDateString("es-CO", { day: "numeric", month: 
 const trimestre = f => `el trimestre ${dia(f).getMonth() / 3 + 1} de ${dia(f).getFullYear()}`;
 
 const TEMAS = [
-  ["asistente", "Asistente"], ["contratos", "Contratos"], ["negocios", "Negocios"], ["internet", "Internet"],
+  ["simulador", "Simulador"], ["asistente", "Asistente"], ["contratos", "Contratos"], ["negocios", "Negocios"], ["internet", "Internet"],
   ["vuelos", "Vuelos"], ["temperatura", "Temperatura"], ["dengue", "Dengue"], ["hurtos", "Hurtos"],
   ["siniestros", "Siniestros"], ["cosechas", "Cosechas"], ["colegios", "Colegios"], ["inicio", "Qué tan bien aciertan"],
 ];
@@ -58,8 +58,10 @@ const SERIES = {
 const guardados = {};
 const cargar = n => guardados[n] ??= fetch(`datos/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 const redibujar = {};
-Object.assign(Quindio, { cargar, num, limpio, hoy: () => hoy() });
-let actual = "asistente", previo = {};
+// Claude y las descargas; quedan en null fuera de claude.ai.
+const pedir = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+Object.assign(Quindio, { redibujar, claude: pedir("sample"), descargas: pedir("downloads"), cargar, num, limpio, hoy: () => hoy() });
+let actual = "simulador", previo = {};
 
 function llenar(sel, opciones, valor) {
   sel.replaceChildren(...opciones.map(([v, t]) => new Option(t, v)));
@@ -300,17 +302,17 @@ async function verColegios() {
 }
 
 // ---------- Navegación ----------
-const VER = { asistente: () => {}, inicio: verInicio, contratos: verContratos, negocios: verNegocios, colegios: verColegios };
+const VER = { simulador: () => Quindio.simulador.ver(), asistente: () => {}, inicio: verInicio, contratos: verContratos, negocios: verNegocios, colegios: verColegios };
 redibujar.contratos = () => precio && calcular();
 async function ir() {
   const h = location.hash.slice(1);
-  actual = TEMAS.some(t => t[0] === h) ? h : "asistente";
+  actual = TEMAS.some(t => t[0] === h) ? h : "simulador";
   for (const a of $("temas").children) a.toggleAttribute("aria-current", a.hash === "#" + actual);
-  for (const v of ["asistente", "inicio", "contratos", "negocios", "serie", "colegios"]) $("v-" + v).hidden = v !== (SERIES[actual] ? "serie" : actual);
+  for (const v of ["simulador", "asistente", "inicio", "contratos", "negocios", "serie", "colegios"]) $("v-" + v).hidden = v !== (SERIES[actual] ? "serie" : actual);
   try { await (SERIES[actual] ? verSerie(actual) : VER[actual]()); }
   catch (e) {
     console.error(e);
-    const t = { inicio: "i-titulo", contratos: "centro", negocios: "n-titulo", colegios: "c-cifra" }[actual] ?? "s-titulo";
+    const t = { simulador: "s-lema", inicio: "i-titulo", contratos: "centro", negocios: "n-titulo", colegios: "c-cifra" }[actual] ?? "s-titulo";
     $(t).textContent = "No se pudo cargar. Recarga la página.";
   }
 }
@@ -333,12 +335,13 @@ addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidt
 const iniciar = d => {
   try { previo = JSON.parse(localStorage.getItem("modelos-quindio")) ?? {}; } catch {}
   delete previo.fecha;
-  const { asistente, ...campos } = d ?? {};
+  const { asistente, simulador, ...campos } = d ?? {};
   previo = { ...previo, ...campos };
   Quindio.asistente?.volver(asistente);
+  Quindio.simulador?.volver(simulador);
   ir();
 };
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ ...foto(), asistente: Quindio.asistente?.foto() }));
+hot?.snapshot?.(() => ({ ...foto(), asistente: Quindio.asistente?.foto(), simulador: Quindio.simulador?.foto() }));
 addEventListener("DOMContentLoaded", () => hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data));
 }

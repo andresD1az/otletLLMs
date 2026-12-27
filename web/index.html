@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Modelos IA del Quindío</title>
-<meta name="claude:search" content="Asistente que hace tareas con modelos entrenados con datos públicos del Quindío. Revisa listas de contratos en Excel o CSV y marca los precios fuera de lo normal, busca códigos CIIU, consulta pronósticos y escribe documentos en Word. También tiene calculadora de contratos SECOP, clasificador de negocios y gráficas de internet, vuelos, temperatura, dengue, hurtos, siniestros, cosechas y Saber 11. Página blanca con planos grises y amarillo.">
+<meta name="claude:search" content="Simulador interactivo del futuro del Quindío hasta 2035. Se pregunta qué pasa si, o se agregan cambios como cerrar el aeropuerto, sembrar aguacate o un brote de dengue, y un mapa animado muestra cientos de futuros con su probabilidad. También trae un asistente que revisa contratos, busca códigos CIIU y escribe documentos, y las vistas de cada modelo entrenado con datos públicos. Fondo blanco, planos grises y amarillo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--plane:light-dark(#d8d8d4,#30302d);--soft:light-dark(#51514b,#bcbcb4);--reja:light-dark(#bdbdb7,#4a4a45);--sun:#ffe600;--gris:light-dark(#8b8b84,#85857e)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--plane:light-dark(#d8d8d4,#30302d);--soft:light-dark(#51514b,#bcbcb4);--reja:light-dark(#bdbdb7,#4a4a45);--sun:#ffe600;--cafe:light-dark(#8a2f1c,#d8694f);--platano:light-dark(#f2b600,#ffd21f);--aguacate:light-dark(#3c7a2c,#7fc464);--dengue:light-dark(#d11f3a,#ff5a72);--gris:light-dark(#8b8b84,#85857e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -65,6 +65,25 @@ path{fill:none;stroke-width:2.5;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 button{min-height:44px;padding:8px 14px;font:inherit;font-weight:500;color:var(--bg);background:var(--ink);border:0;cursor:pointer}
 a{color:inherit}
+.mundo{display:grid;gap:28px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.mapa canvas{display:block;width:100%;height:600px}
+.mapa .clave{margin:10px 0 0}.clave i{width:12px;height:12px;border-radius:50%}
+.mando{display:grid;gap:18px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.mando h2{margin:0}
+.reloj{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.reloj output{font-size:44px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#s-play{min-width:104px;background:var(--sun);color:#111;font-size:18px;min-height:52px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
+#s-forma{gap:0}.linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.evento{display:grid;grid-template-columns:minmax(0,1fr) 84px 118px auto;gap:6px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--reja)}
+.evento label{margin:0;font-weight:500}.evento input,.evento select{min-height:44px;padding:6px 8px}
+.evento .unidad{font-size:14px;color:var(--soft)}
+.evento>div{display:grid}
+.indicador{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.5fr);gap:10px;align-items:baseline;width:100%;text-align:left;background:none;color:var(--ink);border-top:1px solid var(--reja);padding:9px 10px}
+.indicador b{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.indicador span:last-child{font-size:14px;color:var(--soft);font-weight:400}
+.indicador[aria-pressed=true]{background:var(--bg)}
+#s-nube{display:block;width:100%;height:300px}
 .charla{display:grid;gap:18px}
 .tareas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
 .tareas button{display:block;text-align:left;padding:14px 16px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.25}
@@ -86,21 +105,45 @@ textarea{width:100%;font:inherit;padding:10px 12px;color:var(--ink);background:v
 #a-forma{gap:0}
 .suave{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}.parar{background:var(--sun);color:#111}
 button:disabled{opacity:.6}
-@media(max-width:680px){.tareas{grid-template-columns:minmax(0,1fr)}.dos,.mitad,.tres{grid-template-columns:minmax(0,1fr)}.fila{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.4em;gap:8px;font-size:15px}.mejora{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px}svg{height:270px}}
+@media(max-width:860px){.mundo{grid-template-columns:minmax(0,1fr)}.mapa canvas{height:430px}}
+@media(max-width:680px){.evento{grid-template-columns:minmax(0,1fr) auto}.evento>label{grid-column:1/-1}.evento button{grid-column:2;grid-row:2/4}.indicador{grid-template-columns:minmax(0,1fr) auto}.indicador span:last-child{grid-column:1/-1;margin-top:-6px}.tareas{grid-template-columns:minmax(0,1fr)}.dos,.mitad,.tres{grid-template-columns:minmax(0,1fr)}.fila{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.4em;gap:8px;font-size:15px}.mejora{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px}svg{height:270px}}
 </style></head><body>
 <header><h1>Modelos IA del Quindío</h1></header>
 <nav aria-label="Modelos"><div id="temas"></div></nav>
 
 <main>
-<section id="v-asistente">
+<section id="v-simulador">
+<div class="plano"><div class="mundo">
+<div class="mapa"><canvas id="s-mapa" role="img" aria-label="Mapa del Quindío con cultivos, internet, vuelos y dengue en el año elegido"></canvas>
+<div class="clave"><span><i style="background:var(--cafe)"></i>Café</span><span><i style="background:var(--platano)"></i>Plátano</span><span><i style="background:var(--aguacate)"></i>Aguacate</span></div>
+<p class="nota">Cada punto son 100 hectáreas. El círculo crece con las conexiones de internet. Cada avión son 100.000 pasajeros al año. El lugar de los puntos dentro del municipio es aproximado.</p></div>
+<div class="mando">
+<h2 id="s-lema">El futuro del Quindío</h2>
+<div class="reloj"><button type="button" id="s-play">Simular</button><input type="range" id="s-ano" min="2026" max="2035" step="1" value="2035" aria-label="Año"><output id="s-anio">2035</output></div>
+<form id="s-forma"><label for="s-pregunta">¿Qué pasa si…?</label><div class="linea"><input id="s-pregunta" autocomplete="off" maxlength="300" placeholder="cierran El Edén tres meses en 2028 y abre una ruta a Panamá"><button id="s-preguntar">Preguntar</button></div></form>
+<div id="s-respuesta" class="ia" aria-live="polite" hidden></div>
+<div><h3>O cambia el futuro tú</h3><div class="chips" id="s-opciones" style="margin-top:0"></div></div>
+<div id="s-eventos"></div>
+<div id="s-cifras"></div>
+<div class="chips" style="margin:0"><button type="button" class="suave" id="s-otro">Ver un futuro al azar</button><button type="button" class="suave" id="s-medio" hidden>Volver a lo más probable</button><button type="button" class="suave" id="s-borrar" hidden>Quitar los cambios</button></div>
+</div></div></div>
+<div class="pie"><div class="mitad">
+<div><h3 id="s-nube-t"></h3><canvas id="s-nube" role="img" aria-label="Futuros simulados del indicador elegido"></canvas><p class="nota" id="s-nube-n"></p></div>
+<div><h3>¿Qué tan probable es?</h3><div class="par"><div><label for="s-meta">Meta</label><input id="s-meta" inputmode="numeric" autocomplete="off"></div><div><label for="s-lado">Que sea</label><select id="s-lado"><option value="mas">al menos esa cifra</option><option value="menos">como mucho esa cifra</option></select></div></div>
+<output class="cifra" id="s-prob" style="margin-top:14px"></output><p id="s-prob-t"></p></div>
+<div><h3>Cómo se simula</h3><p>Cada futuro sigue la tendencia reciente, que se va apagando, y recibe sobresaltos como los que ya ocurrieron. El dengue se simula semana a semana con el contagio de 2024. Un cierre del aeropuerto se recupera como tras la pandemia.</p></div>
+<div><h3>Cuánto creerle</h3><p id="s-prueba"></p><p style="margin-top:10px">Son escenarios, no certezas. No incluye precios, clima ni decisiones que los datos no traen, y cada tema se simula por separado.</p></div>
+</div></div></section>
+
+<section id="v-asistente" hidden>
 <div class="plano"><div class="charla">
 <div id="a-inicio"><h2>Dime qué necesitas y lo hago</h2>
-<p>Reviso precios de contratos, busco códigos CIIU, consulto pronósticos y escribo documentos. Los números salen de los modelos entrenados con datos del Quindío.</p>
+<p>Simulo escenarios, busco códigos CIIU, consulto pronósticos, reviso contratos y escribo documentos. Los números salen de los modelos entrenados con datos del Quindío.</p>
 <div class="tareas">
-<button type="button" id="a-ejemplo">Revisar una lista de contratos de ejemplo<small>Compara cada valor con lo normal y te da un Excel</small></button>
-<button type="button" data-pedido="La Alcaldía de Calarcá quiere contratar apoyo administrativo por 4 meses. ¿Cuánto debería pagar? Escríbeme la justificación del precio en un documento.">Justificar el precio de un contrato<small>Calcula el valor y escribe el documento en Word</small></button>
 <button type="button" data-pedido="Voy a abrir un negocio de venta de arepas y jugos con domicilios. ¿Qué código CIIU me sirve y qué pasos siguen para registrarlo?">Registrar un negocio<small>Busca el código CIIU y te dice qué sigue</small></button>
 <button type="button" data-pedido="Tengo un hotel pequeño cerca de Armenia. Con el pronóstico de pasajeros de El Edén, hazme un plan de personal y promociones para los próximos meses, en un documento.">Planear con un pronóstico<small>Usa los pasajeros esperados en El Edén</small></button>
+<button type="button" data-pedido="La Alcaldía de Calarcá quiere contratar apoyo administrativo por 4 meses. ¿Cuánto debería pagar? Escríbeme la justificación del precio en un documento.">Justificar el precio de un contrato<small>Calcula el valor y escribe el documento en Word</small></button>
+<button type="button" id="a-ejemplo">Revisar una lista de contratos de ejemplo<small>Compara cada valor con lo normal y te da un Excel</small></button>
 </div></div>
 <div id="a-charla" aria-live="polite"></div>
 <div id="a-adjunto" hidden><p id="a-nombre"></p><div class="chips"><button type="button" id="a-revisar">Revisar precios</button><button type="button" id="a-ciiu">Buscar códigos CIIU</button><button type="button" id="a-quitar" class="suave">Quitar tabla</button></div></div>
@@ -186,5 +229,5 @@ button:disabled{opacity:.6}
 </main>
 
 <script src="modelo.js"></script><script src="negocios.js"></script><script src="graficas.js"></script>
-<script src="tablas.js"></script><script src="pagina.js"></script><script src="asistente.js"></script>
+<script src="tablas.js"></script><script src="pagina.js"></script><script src="simulacion.js"></script><script src="simulador.js"></script><script src="asistente.js"></script>
 </body></html>
