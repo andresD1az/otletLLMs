@@ -1,205 +1,233 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Precio de contratos Quindío</title>
-<meta name="claude:search" content="Calculadora que estima el valor de un contrato público de prestación de servicios en el Quindío. Se elige entidad, categoría, duración y fecha, y muestra un valor estimado con un rango probable en una barra; también compara un valor propio con ese rango. Página blanca con planos grises y un bloque amarillo. Otros nombres: estimador de honorarios, precio de referencia SECOP.">
+<title>Modelos IA del Quindío</title>
+<meta name="claude:search" content="Simulador interactivo del futuro del Quindío hasta 2035. Se pregunta qué pasa si, o se agregan cambios como cerrar el aeropuerto, sembrar aguacate o un brote de dengue, y un mapa animado muestra cientos de futuros con su probabilidad. También trae un asistente que revisa contratos, busca códigos CIIU y escribe documentos, y las vistas de cada modelo entrenado con datos públicos. Fondo blanco, planos grises y amarillo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--plane:light-dark(#d8d8d4,#30302d);--soft:light-dark(#55554f,#b9b9b1);--field:light-dark(#fff,#1a1a19);--sun:#ffe600}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f3f3ef);--plane:light-dark(#d8d8d4,#30302d);--soft:light-dark(#51514b,#bcbcb4);--reja:light-dark(#bdbdb7,#4a4a45);--sun:#ffe600;--cafe:light-dark(#8a2f1c,#d8694f);--platano:light-dark(#f2b600,#ffd21f);--aguacate:light-dark(#3c7a2c,#7fc464);--dengue:light-dark(#d11f3a,#ff5a72);--gris:light-dark(#8b8b84,#85857e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-header,main,footer{padding-inline:max(5vw,16px)}
-header,main>*,footer>*{max-width:1240px;margin-inline:auto}
-header{padding-block:28px 20px}
-h1{font-size:clamp(28px,4vw,36px);line-height:1.05;font-weight:500;margin:0 0 8px}
-h2{font-size:21px;line-height:1.2;font-weight:500;margin:0 0 10px}
+header,nav,.plano,.pie{padding-inline:max(4vw,16px)}
+header>*,nav>*,.plano>*,.pie>*{max-width:1240px;margin-inline:auto}
+header{padding-block:26px 14px}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:500;margin-block:0}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08;font-weight:500;margin-block:0 8px;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;font-weight:600;margin:0 0 10px}
 p{margin:0;max-width:68ch}
-main{background:var(--plane);padding-block:28px 36px}
-#zona{display:grid;gap:28px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-form{display:grid;gap:16px;align-content:start}
+nav{padding-bottom:14px}
+#temas{display:flex;flex-wrap:wrap;gap:6px}
+#temas a{padding:10px 14px;min-height:44px;text-decoration:none;color:var(--ink);background:var(--plane);font-weight:500}
+#temas a[aria-current]{background:var(--sun);color:#111}
+.plano{background:var(--plane);padding-block:28px 34px}
+.pie{padding-block:30px 44px}
+.dos{display:grid;gap:28px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mitad{display:grid;gap:32px 48px;grid-template-columns:repeat(2,minmax(0,1fr))}
+form{display:grid;gap:16px;align-content:start}
 label{display:block;font-size:15px;font-weight:600;margin-bottom:5px}
-input,select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:0}
+input,select{width:100%;min-height:46px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .nota{font-size:14px;color:var(--soft);margin-top:5px}
-output{display:block}
-#centro{font-size:clamp(40px,7.5vw,84px);line-height:1;font-weight:500;letter-spacing:-.03em;margin:6px 0 30px;font-variant-numeric:tabular-nums}
-#barra{position:relative;height:86px;border-bottom:2px solid var(--ink)}
-#barra.con{height:140px}
-#rango{position:absolute;bottom:0;height:84px;background:var(--sun)}
-#medio,#propio{position:absolute;bottom:0;width:3px;margin-left:-1px;background:#111}
-#medio{height:84px}
-#propio{height:112px;background:var(--ink)}
-#propio span{position:absolute;bottom:100%;white-space:nowrap;font-weight:600;font-size:14px;padding-bottom:3px}
-#ejes{margin-top:12px;font-size:20px}
-#ejes b{font-weight:600;white-space:nowrap}
-#juicio{margin-top:20px;font-size:18px;min-height:3em}
-button{min-height:46px;padding:8px 20px;font:inherit;font-weight:600;color:var(--bg);background:var(--ink);border:0;cursor:pointer;margin-top:8px}
-footer{padding-block:32px 48px}
-footer>div{display:grid;gap:28px 48px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cifra{display:block;font-size:clamp(38px,6.6vw,76px);line-height:1;font-weight:500;letter-spacing:-.03em;margin:4px 0 20px;font-variant-numeric:tabular-nums}
+.dato{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;margin:22px 0 18px}.dato p{flex:1 1 260px}
+.media{display:block;font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:320px;touch-action:pan-y}
+svg.baja{height:210px}
+svg text{fill:var(--soft);font-size:13px}
+.reja{stroke:var(--reja)}
+path{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.real{stroke:var(--ink)}.prueba{stroke:var(--gris);stroke-dasharray:3 4;stroke-width:2}.futuro{stroke:#111;stroke-dasharray:7 5}
+.c0{stroke:var(--ink);stroke-width:4}.c1{stroke:var(--gris);stroke-width:4}.c2{stroke:var(--gris);stroke-dasharray:8 5}.c3{stroke:var(--gris);stroke-dasharray:2 4}
+.banda{fill:var(--sun)}
+.punto{fill:var(--ink)}
+.guia{stroke:var(--ink);stroke-width:1}
+.lectura{min-height:3em;margin-top:8px;font-variant-numeric:tabular-nums}
+.clave{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin:0 0 8px}
+.clave span{display:inline-flex;align-items:center;gap:7px}
+.clave svg{width:28px;height:12px;flex:none}
+.fila{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.2em;gap:12px;align-items:center;padding:4px 0}
+.fila span{line-height:1.25;overflow-wrap:anywhere}
+.fila i{height:22px;width:var(--w);background:var(--gris)}
+.fila.si i{background:var(--sun);outline:1px solid var(--ink)}
+.fila b{font-weight:600;font-variant-numeric:tabular-nums}
+.mejora{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:16px;align-items:center;min-height:44px;color:inherit;text-decoration:none;border-top:1px solid var(--reja)}
+.mejora:hover span:first-child,.mejora:focus-visible span:first-child{text-decoration:underline}
+.eje{position:relative;height:28px;display:block}
+.eje i{position:absolute;top:0;bottom:0;background:var(--gris)}
+.eje .gana{background:var(--sun);outline:1px solid var(--ink)}
+.eje::before{content:"";position:absolute;left:30%;top:-9px;bottom:-9px;width:2px;background:var(--ink)}
+.eje b{position:absolute;line-height:28px;font-weight:600;white-space:nowrap}
+.juicio{font-size:18px;margin-top:14px}
+.tres{display:grid;gap:24px 48px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{min-height:44px;padding:8px 14px;font:inherit;font-weight:500;color:var(--bg);background:var(--ink);border:0;cursor:pointer}
 a{color:inherit}
-@media(max-width:680px){#zona,footer>div{grid-template-columns:minmax(0,1fr)}}
+.mundo{display:grid;gap:28px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.mapa canvas{display:block;width:100%;height:600px}
+.mapa .clave{margin:10px 0 0}.clave i{width:12px;height:12px;border-radius:50%}
+.mando{display:grid;gap:18px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.mando h2{margin:0}
+.reloj{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.reloj output{font-size:44px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#s-play{min-width:104px;background:var(--sun);color:#111;font-size:18px;min-height:52px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--ink)}
+#s-forma{gap:0}.linea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.evento{display:grid;grid-template-columns:minmax(0,1fr) 84px 118px auto;gap:6px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--reja)}
+.evento label{margin:0;font-weight:500}.evento input,.evento select{min-height:44px;padding:6px 8px}
+.evento .unidad{font-size:14px;color:var(--soft)}
+.evento>div{display:grid}
+.indicador{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.5fr);gap:10px;align-items:baseline;width:100%;text-align:left;background:none;color:var(--ink);border-top:1px solid var(--reja);padding:9px 10px}
+.indicador b{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.indicador span:last-child{font-size:14px;color:var(--soft);font-weight:400}
+.indicador[aria-pressed=true]{background:var(--bg)}
+#s-nube{display:block;width:100%;height:300px}
+.charla{display:grid;gap:18px}
+.tareas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.tareas button{display:block;text-align:left;padding:14px 16px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.25}
+.tareas button:hover{background:var(--sun);color:#111}
+small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+#a-charla{display:grid;gap:14px}#a-charla:empty{display:none}
+.turno{max-width:840px;overflow-wrap:anywhere}
+.yo{justify-self:end;background:var(--ink);color:var(--bg);padding:10px 16px;white-space:pre-wrap}
+.ia{background:var(--bg);padding:16px 18px;width:100%;display:grid;gap:12px}
+.ia .texto{display:grid;gap:8px}.ia .texto:empty{display:none}
+ul{margin:0;padding-left:22px;max-width:68ch}h4{font-size:17px;line-height:1.3;font-weight:600;margin:0}
+.estado{color:var(--soft)}.falla{font-weight:600}
+.tarjeta{border:1px solid var(--ink);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.tarjeta .chips{margin-top:0}
+.desliza{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--reja);vertical-align:top;overflow-wrap:normal}td:nth-child(n+3){white-space:nowrap}td:nth-child(2){min-width:150px}th{border:0;font-weight:600}
+textarea{width:100%;font:inherit;padding:10px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:0;resize:vertical}
+.hoja{height:340px}
+#a-forma{gap:0}
+.suave{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}.parar{background:var(--sun);color:#111}
+button:disabled{opacity:.6}
+@media(max-width:860px){.mundo{grid-template-columns:minmax(0,1fr)}.mapa canvas{height:430px}}
+@media(max-width:680px){.evento{grid-template-columns:minmax(0,1fr) auto}.evento>label{grid-column:1/-1}.evento button{grid-column:2;grid-row:2/4}.indicador{grid-template-columns:minmax(0,1fr) auto}.indicador span:last-child{grid-column:1/-1;margin-top:-6px}.tareas{grid-template-columns:minmax(0,1fr)}.dos,.mitad,.tres{grid-template-columns:minmax(0,1fr)}.fila{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.4em;gap:8px;font-size:15px}.mejora{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px}svg{height:270px}}
 </style></head><body>
-<header><h1>¿Cuánto debería valer este contrato?</h1>
-<p>Estima contratos de prestación de servicios de entidades del Quindío, a partir de 98.436 contratos de SECOP II firmados entre 2021 y 2026.</p></header>
-<main><div id="zona">
+<header><h1>Modelos IA del Quindío</h1></header>
+<nav aria-label="Modelos"><div id="temas"></div></nav>
+
+<main>
+<section id="v-simulador">
+<div class="plano"><div class="mundo">
+<div class="mapa"><canvas id="s-mapa" role="img" aria-label="Mapa del Quindío con cultivos, internet, vuelos y dengue en el año elegido"></canvas>
+<div class="clave"><span><i style="background:var(--cafe)"></i>Café</span><span><i style="background:var(--platano)"></i>Plátano</span><span><i style="background:var(--aguacate)"></i>Aguacate</span></div>
+<p class="nota">Cada punto son 100 hectáreas. El círculo crece con las conexiones de internet. Cada avión son 100.000 pasajeros al año. El lugar de los puntos dentro del municipio es aproximado.</p></div>
+<div class="mando">
+<h2 id="s-lema">El futuro del Quindío</h2>
+<div class="reloj"><button type="button" id="s-play">Simular</button><input type="range" id="s-ano" min="2026" max="2035" step="1" value="2035" aria-label="Año"><output id="s-anio">2035</output></div>
+<form id="s-forma"><label for="s-pregunta">¿Qué pasa si…?</label><div class="linea"><input id="s-pregunta" autocomplete="off" maxlength="300" placeholder="cierran El Edén tres meses en 2028 y abre una ruta a Panamá"><button id="s-preguntar">Preguntar</button></div></form>
+<div id="s-respuesta" class="ia" aria-live="polite" hidden></div>
+<div><h3>O cambia el futuro tú</h3><div class="chips" id="s-opciones" style="margin-top:0"></div></div>
+<div id="s-eventos"></div>
+<div id="s-cifras"></div>
+<div class="chips" style="margin:0"><button type="button" class="suave" id="s-otro">Ver un futuro al azar</button><button type="button" class="suave" id="s-medio" hidden>Volver a lo más probable</button><button type="button" class="suave" id="s-borrar" hidden>Quitar los cambios</button></div>
+</div></div></div>
+<div class="pie"><div class="mitad">
+<div><h3 id="s-nube-t"></h3><canvas id="s-nube" role="img" aria-label="Futuros simulados del indicador elegido"></canvas><p class="nota" id="s-nube-n"></p></div>
+<div><h3>¿Qué tan probable es?</h3><div class="par"><div><label for="s-meta">Meta</label><input id="s-meta" inputmode="numeric" autocomplete="off"></div><div><label for="s-lado">Que sea</label><select id="s-lado"><option value="mas">al menos esa cifra</option><option value="menos">como mucho esa cifra</option></select></div></div>
+<output class="cifra" id="s-prob" style="margin-top:14px"></output><p id="s-prob-t"></p></div>
+<div><h3>Cómo se simula</h3><p>Cada futuro sigue la tendencia reciente, que se va apagando, y recibe sobresaltos como los que ya ocurrieron. El dengue se simula semana a semana con el contagio de 2024. Un cierre del aeropuerto se recupera como tras la pandemia.</p></div>
+<div><h3>Cuánto creerle</h3><p id="s-prueba"></p><p style="margin-top:10px">Son escenarios, no certezas. No incluye precios, clima ni decisiones que los datos no traen, y cada tema se simula por separado.</p></div>
+</div></div></section>
+
+<section id="v-asistente" hidden>
+<div class="plano"><div class="charla">
+<div id="a-inicio"><h2>Dime qué necesitas y lo hago</h2>
+<p>Simulo escenarios, busco códigos CIIU, consulto pronósticos, reviso contratos y escribo documentos. Los números salen de los modelos entrenados con datos del Quindío.</p>
+<div class="tareas">
+<button type="button" data-pedido="Voy a abrir un negocio de venta de arepas y jugos con domicilios. ¿Qué código CIIU me sirve y qué pasos siguen para registrarlo?">Registrar un negocio<small>Busca el código CIIU y te dice qué sigue</small></button>
+<button type="button" data-pedido="Tengo un hotel pequeño cerca de Armenia. Con el pronóstico de pasajeros de El Edén, hazme un plan de personal y promociones para los próximos meses, en un documento.">Planear con un pronóstico<small>Usa los pasajeros esperados en El Edén</small></button>
+<button type="button" data-pedido="La Alcaldía de Calarcá quiere contratar apoyo administrativo por 4 meses. ¿Cuánto debería pagar? Escríbeme la justificación del precio en un documento.">Justificar el precio de un contrato<small>Calcula el valor y escribe el documento en Word</small></button>
+<button type="button" id="a-ejemplo">Revisar una lista de contratos de ejemplo<small>Compara cada valor con lo normal y te da un Excel</small></button>
+</div></div>
+<div id="a-charla" aria-live="polite"></div>
+<div id="a-adjunto" hidden><p id="a-nombre"></p><div class="chips"><button type="button" id="a-revisar">Revisar precios</button><button type="button" id="a-ciiu">Buscar códigos CIIU</button><button type="button" id="a-quitar" class="suave">Quitar tabla</button></div></div>
+<p id="a-aviso" class="nota" role="status"></p>
+<form id="a-forma"><label for="a-pedido">Tu pedido</label><textarea id="a-pedido" rows="2" placeholder="Escribe, o pega una tabla de Excel"></textarea>
+<div class="chips"><button id="a-enviar">Enviar</button><button type="button" id="a-adjuntar" class="suave">Adjuntar Excel o CSV</button><button type="button" id="a-nueva" class="suave">Empezar de nuevo</button></div>
+<input type="file" id="a-archivo" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm" hidden></form>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Qué hace cada parte</h3><p>Claude entiende tu pedido, elige el modelo y redacta. Los modelos entrenados con datos del Quindío ponen los números. Usa tu cuenta de Claude y consume de tu límite de uso.</p></div>
+<div><h3>Qué pasa con tu tabla</h3><p>Se revisa en esta página. Si le escribes al asistente, Claude recibe los títulos, las tres primeras filas y el resumen, con los contratos más altos. Los botones de la tabla no envían nada.</p></div>
+</div></div></section>
+
+<section id="v-inicio" hidden>
+<div class="plano"><div><h2 id="i-titulo">Cargando los resultados…</h2>
+<p>Cada modelo predijo datos que no había visto. La barra muestra cuánto cambia el error de la IA frente a una regla simple, como repetir el último dato. Toca un modelo para usarlo.</p>
+<div id="i-barras" style="margin-top:24px"></div></div></div>
+<div class="pie"><div class="tres">
+<div><h3>Amarillo: la IA ayuda</h3><p>Falla menos que la regla simple. Entre más larga la barra, más aporta.</p></div>
+<div><h3>Gris: gana la regla</h3><p>En hurtos, dengue y cosechas la IA falla más. Ahí el pronóstico usa la regla simple. También en siniestros, porque la ventaja es mínima.</p></div>
+<div><h3>Temas sin modelo</h3><p>Agua (247 filas) y aire (42) tienen muy pocos datos. Biodiversidad solo registra dónde se vio una especie, no dónde falta. La matrícula universitaria cae a la mitad en 2020 y hay que revisar la fuente.</p></div>
+</div></div></section>
+
+<section id="v-contratos" hidden>
+<div class="plano"><div class="dos">
 <form id="datos">
 <div><label for="entidad">Entidad</label><select id="entidad"></select><p class="nota" id="n-entidad"></p></div>
-<div><label for="categoria">Categoría del contrato</label><select id="categoria"></select><p class="nota">Es el código UNSPSC que aparece en SECOP II. Los nombres son una guía: confirma el código.</p></div>
+<div><label for="categoria">Categoría del contrato</label><select id="categoria"></select><p class="nota">Código UNSPSC de SECOP II. Los nombres son una guía: confirma el código.</p></div>
 <div class="par">
-<div><label for="dias">Duración en días</label><input id="dias" type="number" inputmode="numeric" min="1" max="1825" value="120"></div>
+<div><label for="dias">Duración en días</label><input id="dias" type="number" inputmode="numeric" min="1" max="365" value="120"></div>
 <div><label for="fecha">Fecha de firma</label><input id="fecha" type="date" min="2021-07-01"></div></div>
-<div><label for="modalidad">Modalidad</label><select id="modalidad"></select></div>
+<div><label for="modalidad">Modalidad</label><select id="modalidad"></select><p class="nota">Solo aparecen las que esta entidad ha usado en servicios.</p></div>
 <div><label for="valor">Valor que quieres revisar (opcional)</label><input id="valor" inputmode="numeric" autocomplete="off" placeholder="Por ejemplo, 15.000.000"></div>
 </form>
-<section aria-live="polite">
-<h2>Valor estimado, en pesos</h2>
-<output id="centro">Cargando…</output>
-<div id="barra" hidden><div id="rango"></div><div id="medio"></div><div id="propio" hidden><span></span></div></div>
-<p id="ejes" hidden>Rango probable: de <b id="bajo"></b> a <b id="alto"></b></p>
-<p id="juicio"></p>
-<button id="copiar" type="button" hidden>Copiar resultado</button>
-</section></div></main>
-<footer><div>
-<section><h2>Qué tan bien acierta</h2><p>En 19.462 contratos de servicios de 2026 que no vio al entrenar, la mitad de las estimaciones quedó a menos del 15,1&nbsp;% del valor real. El rango contuvo el valor real en 8 de cada 10.</p></section>
-<section><h2>Cómo leer el resultado</h2><p>Un valor fuera del rango es motivo para revisar, no prueba de irregularidad. El modelo no conoce el objeto del contrato ni el perfil exigido, y ambos cambian el precio.</p></section>
-<section><h2>De dónde salen los datos</h2><p><a href="https://www.datos.gov.co/d/jbjy-vk9h">SECOP II, Contratos Electrónicos</a>, Colombia Compra Eficiente, licencia CC BY-SA 4.0. Extracción del 26 de diciembre de 2026.</p></section>
-</div></footer>
-<script src="modelo.js"></script>
-<script>
-{
-const $ = i => document.getElementById(i);
-const CAMPOS = ["entidad", "categoria", "dias", "fecha", "modalidad", "valor"];
-const CLAVE = "contratos-quindio";
-const NOMBRES = {
-  "V1.80111500": "Desarrollo de recursos humanos",
-  "V1.80111600": "Servicios de personal temporal",
-  "V1.80111601": "Asistencia administrativa temporal",
-  "V1.80111607": "Personal jurídico temporal",
-  "V1.80111614": "Personal de ingeniería temporal",
-  "V1.80111700": "Reclutamiento de personal",
-  "V1.80111701": "Contratación de personal",
-  "V1.80161500": "Apoyo gerencial",
-  "V1.84111502": "Contabilidad financiera",
-  "V1.84111600": "Auditoría",
-  "V1.85101600": "Personal de apoyo en salud",
-  "V1.85101601": "Enfermería",
-  "V1.76111500": "Limpieza general de edificios",
-};
-const pesos = v => "$" + Math.round(v).toLocaleString("es-CO");
-const redondo = v => { const e = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 2); return Math.round(v / e) * e; };
-const limpio = s => s.replace(/[\u0080-\u009f]/g, "–").replace(/\s+/g, " ").replace(/-+$/, "").trim();
-const hoy = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
-let modelo, texto = "";
+<div aria-live="polite"><h2>¿Cuánto debería valer este contrato?</h2>
+<output class="cifra" id="centro">Cargando…</output>
+<p id="p-rango" class="juicio" style="margin-top:0"></p><p id="p-juicio" class="juicio"></p>
+<div id="p-cortos" style="margin-top:20px" hidden></div></div>
+</div></div>
+<div class="pie" id="p-mas" style="padding-bottom:0"><div class="mitad">
+<div><h3>Cómo cambia el precio con la duración</h3><svg id="g-dias" class="baja" role="img" aria-label="Valor estimado según la duración"></svg><p class="lectura" id="l-dias"></p></div>
+<div><h3>El mismo contrato en otras entidades</h3><div id="b-entidades"></div></div>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Qué tan bien acierta</h3><p id="p-prueba"></p></div>
+<div><h3>Cómo leerlo</h3><p>Un valor fuera del rango es motivo para revisar, no prueba de irregularidad. El modelo no conoce el objeto del contrato ni el perfil exigido. Entre 181 y 365 días falla un poco más que la regla simple.</p></div>
+</div></div></section>
 
-const opcion = (v, t) => new Option(t, v);
-const leerValor = () => Number($("valor").value.replace(/\D/g, ""));
+<section id="v-negocios" hidden>
+<div class="plano"><div class="dos">
+<form id="f-negocio"><div><label for="texto">Describe el negocio con tus palabras</label><input id="texto" autocomplete="off" maxlength="160" value="venta de arepas y jugos"><div class="chips" id="ejemplos"></div></div>
+<p>Esta IA lee el texto y sugiere el código CIIU, el que pide la Cámara de Comercio al registrar un negocio. Tolera errores de escritura.</p></form>
+<div aria-live="polite"><h2 id="n-titulo">Cargando…</h2><p id="n-nombre" class="juicio" style="margin:0 0 18px"></p><div id="n-barras"></div></div>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Negocios más comunes en los datos</h3><div id="n-comunes"></div></div>
+<div><h3>Qué tan bien acierta</h3><p id="n-prueba"></p></div>
+</div></div></section>
 
-function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(estado())); } catch {}
-}
-const estado = () => Object.fromEntries(CAMPOS.map(c => [c, $(c).value]));
-function poner(e) {
-  for (const c of CAMPOS) {
-    if (e?.[c] == null) continue;
-    const antes = $(c).value;
-    $(c).value = e[c];
-    if ($(c).tagName === "SELECT" && $(c).selectedIndex < 0) $(c).value = antes;
-  }
-}
+<section id="v-serie" hidden>
+<div class="plano"><div>
+<h2 id="s-titulo"></h2><p id="s-intro"></p>
+<div id="s-control" style="max-width:320px;margin:18px 0 0"><label for="s-cual" id="s-etiqueta"></label><select id="s-cual"></select></div>
+<div class="dato"><output class="media" id="s-cifra"></output><p id="s-frase"></p></div>
+<div class="clave"><span><svg><path d="M0 6H28" class="real"/></svg>Dato real</span><span><svg><path d="M0 6H28" class="prueba"/></svg>Lo que habría dicho un periodo antes</span><span id="s-cf"><svg><rect width="28" height="12" class="banda"/></svg>Pronóstico y su rango</span></div>
+<svg id="g-serie" role="img"></svg><p class="lectura" id="l-serie"></p>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Error en la prueba</h3><div id="s-error"></div><p id="s-veredicto" style="margin-top:12px"></p></div>
+<div id="s-extra"><h3 id="s-extra-t"></h3><div class="clave" id="s-extra-c"></div><svg id="g-extra" class="baja" role="img"></svg><p class="lectura" id="l-extra"></p><div id="s-extra-b"></div></div>
+</div><p class="nota" id="s-fuente" style="margin-top:28px"></p></div></section>
 
-function aviso(t) {
-  $("centro").textContent = "—";
-  $("juicio").textContent = t;
-  for (const i of ["barra", "ejes", "copiar"]) $(i).hidden = true;
-}
+<section id="v-colegios" hidden>
+<div class="plano"><div class="dos">
+<form id="f-colegio"><div><label for="c-mun">Municipio</label><select id="c-mun"></select></div><div><label for="c-grupo">Grupo de colegios</label><select id="c-grupo"></select></div>
+<p class="nota">Son promedios de grupos con 10 estudiantes o más. No sirve para evaluar a un estudiante ni a un colegio.</p></form>
+<div aria-live="polite"><h2>Puntaje Saber 11 que se espera de este grupo</h2><output class="cifra" id="c-cifra"></output><div id="c-barras"></div><p class="juicio" id="c-juicio"></p></div>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Colegios privados y oficiales, promedio por año</h3><div class="clave"><span><svg><path d="M0 6H28" class="c0"/></svg>Privados</span><span><svg><path d="M0 6H28" class="c1"/></svg>Oficiales</span></div><svg id="g-colegios" class="baja" role="img" aria-label="Promedio por año"></svg><p class="lectura" id="l-colegios"></p></div>
+<div><h3>Promedio por municipio en 2022</h3><div id="c-municipios"></div></div>
+</div><p id="c-prueba" style="margin-top:24px"></p></div></section>
+</main>
 
-function calcular() {
-  if (!modelo) return;
-  const e = estado(), dias = Number(e.dias);
-  const n = modelo.entidades[e.entidad];
-  $("n-entidad").textContent = n < 100
-    ? `Solo hay ${n} ${n === 1 ? "contrato" : "contratos"} de servicios de esta entidad: toma la estimación con cautela.`
-    : `Aprendió de ${n.toLocaleString("es-CO")} contratos de servicios de esta entidad.`;
-  if (!(dias >= 1 && dias <= 1825)) return aviso("Escribe una duración entre 1 y 1.825 días.");
-  if (!/^\d{4}-\d\d-\d\d$/.test(e.fecha)) return aviso("Elige la fecha de firma.");
-  const r = predecir(modelo, filaDe(modelo, { ...e, dias }));
-  const v = leerValor(), tope = Math.max(r.alto * 1.2, v * 1.1), pc = x => 100 * x / tope + "%";
-  $("centro").textContent = pesos(redondo(r.centro));
-  $("bajo").textContent = pesos(redondo(r.bajo));
-  $("alto").textContent = pesos(redondo(r.alto));
-  $("rango").style.left = pc(r.bajo);
-  $("rango").style.width = pc(r.alto - r.bajo);
-  $("medio").style.left = pc(r.centro);
-  $("propio").hidden = !v;
-  $("barra").classList.toggle("con", !!v);
-  $("propio").style.left = pc(v);
-  const s = $("propio").firstElementChild;
-  s.textContent = "Tu valor";
-  s.style[v / tope > .5 ? "right" : "left"] = 0;
-  s.style[v / tope > .5 ? "left" : "right"] = "auto";
-  const dif = Math.round(100 * Math.abs(v / r.centro - 1));
-  const lado = v > r.centro ? "por encima" : "por debajo";
-  $("juicio").textContent = !v ? `Equivale a ${pesos(redondo(r.centro / dias * 30))} por cada 30 días.`
-    : v > r.alto ? `${pesos(v)} supera el rango: está ${dif} % por encima de lo estimado. Conviene revisar qué lo explica.`
-    : v < r.bajo ? `${pesos(v)} queda por debajo del rango: está ${dif} % por debajo de lo estimado.`
-    : dif === 0 ? `${pesos(v)} coincide con lo estimado.`
-    : `${pesos(v)} está dentro del rango, ${dif} % ${lado} de lo estimado.`;
-  for (const i of ["barra", "ejes", "copiar"]) $(i).hidden = false;
-  texto = `${limpio(e.entidad)}, categoría ${e.categoria.replace("V1.", "")}, ${dias} días, firma ${e.fecha}. Valor estimado: ${$("centro").textContent} COP. Rango probable: ${$("bajo").textContent} a ${$("alto").textContent} COP. ${$("juicio").textContent}`;
-}
-
-async function cargar() {
-  const r = await fetch("modelo.json");
-  if (!r.ok) throw new Error(r.status);
-  const partes = [], lector = r.body.getReader();
-  let bytes = 0;
-  for (;;) {
-    const { done, value } = await lector.read();
-    if (done) break;
-    partes.push(value);
-    bytes += value.length;
-    $("juicio").textContent = `Cargando el modelo: ${(bytes / 1e6).toFixed(1).replace(".", ",")} MB`;
-  }
-  return JSON.parse(await new Blob(partes).text());
-}
-
-async function iniciar(previo) {
-  $("fecha").value = hoy();
-  try { modelo = await cargar(); }
-  catch { return aviso("No se pudo cargar el modelo. Recarga la página."); }
-  $("entidad").append(...Object.keys(modelo.entidades).map(e => opcion(e, limpio(e))));
-  $("categoria").append(...Object.keys(modelo.categorias).filter(c => c.startsWith("V1.")).map(c =>
-    opcion(c, c.replace("V1.", "") + (NOMBRES[c] ? " · " + NOMBRES[c] : ""))));
-  $("modalidad").append(...modelo.niveles.modalidad_de_contratacion.filter(m => m !== "No Definido").map(m => opcion(m, m)));
-  $("categoria").value = "V1.80111600";
-  $("modalidad").value = "Contratación directa";
-  let guardado;
-  try { guardado = JSON.parse(localStorage.getItem(CLAVE)); } catch {}
-  if (guardado) delete guardado.fecha;
-  poner(guardado);
-  poner(previo);
-  calcular();
-}
-
-$("datos").addEventListener("submit", e => e.preventDefault());
-$("datos").addEventListener("input", e => {
-  if (e.target.id === "valor") {
-    const v = leerValor();
-    e.target.value = v ? v.toLocaleString("es-CO") : "";
-  }
-  calcular();
-  guardar();
-});
-$("copiar").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(texto); $("copiar").textContent = "Copiado"; }
-  catch { $("copiar").textContent = "No se pudo copiar"; }
-  setTimeout(() => $("copiar").textContent = "Copiar resultado", 1800);
-});
-
-const hot = window.claude?.hot;
-hot?.snapshot?.(estado);
-hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data);
-}
-</script></body></html>
+<script src="modelo.js"></script><script src="negocios.js"></script><script src="graficas.js"></script>
+<script src="tablas.js"></script><script src="pagina.js"></script><script src="simulacion.js"></script><script src="simulador.js"></script><script src="asistente.js"></script>
+</body></html>

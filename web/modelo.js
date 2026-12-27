@@ -1,4 +1,4 @@
-// Calcula con los árboles de LightGBM exportados por contratos/exportar_web.py.
+// Calcula con los árboles de LightGBM exportados por construir_web.py.
 const NIVELES = new WeakMap();
 
 function codigos(m) {
@@ -30,11 +30,11 @@ function predecir(m, fila) {
     return v == null ? NaN : v;
   });
   const suma = n => m.modelos[n].reduce((s, a) => s + valorDeArbol(a, x), 0);
-  const centro = Math.exp(suma("centro"));
+  const centro = suma("centro"), duda = Math.max(suma("duda"), m.duda_minima);
   return {
-    centro,
-    bajo: Math.min(centro, Math.exp(suma("bajo") - m.margen)),
-    alto: Math.max(centro, Math.exp(suma("alto") + m.margen)),
+    centro: Math.exp(centro),
+    bajo: Math.exp(centro + Math.min(m.factores[0], 0) * duda),
+    alto: Math.exp(centro + Math.max(m.factores[1], 0) * duda),
   };
 }
 

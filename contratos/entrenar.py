@@ -7,7 +7,7 @@ import argparse
 
 import pandas as pd
 
-from .datos import leer, limpiar
+from .datos import leer, limpiar, para_modelo
 from .modelo import ModeloPrecio
 
 
@@ -16,7 +16,7 @@ def main():
     p.add_argument("datos", help="contratacion.zip o secop_ii_contratos.csv")
     p.add_argument("--salida", default="modelos/precio_contratos")
     a = p.parse_args()
-    d = limpiar(leer(a.datos))
+    d = para_modelo(limpiar(leer(a.datos)))
     corte = d["fecha"].max() - pd.DateOffset(months=6)  # los últimos 6 meses validan
     modelo = ModeloPrecio().ajustar(d[d["fecha"] < corte], d[d["fecha"] >= corte])
     modelo.guardar(a.salida)

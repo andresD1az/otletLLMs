@@ -7,18 +7,22 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from .datos import fichas_de, matriz, niveles_de
+from .datos import VARIABLES, fichas_de, matriz, niveles_de
 
+COBERTURA = 0.8
 PARAMETROS = dict(
     learning_rate=0.05, num_leaves=127, min_data_in_leaf=20,
     cat_smooth=20, seed=1, deterministic=True, force_row_wise=True, verbose=-1,
 )
-OBJETIVOS = {
-    "centro": dict(objective="l1"),
-    "bajo": dict(objective="quantile", alpha=0.1),
-    "alto": dict(objective="quantile", alpha=0.9),
-}
-COBERTURA = 0.8
+# Huber resiste los valores extremos y, a diferencia de L1, permite exigir que un
+# contrato más largo nunca valga menos que uno igual y más corto.
+CENTRO = PARAMETROS | dict(
+    objective="huber", alpha=0.3,
+    monotone_constraints=[int(v == "dias") for v in VARIABLES],
+    monotone_constraints_method="advanced",
+)
+DUDA = PARAMETROS | dict(objective="regression", num_leaves=31, min_data_in_leaf=100)
+DUDA_MINIMA = 0.02
 
 
 class Referencia:
@@ -46,54 +50,54 @@ class Referencia:
 
 
 class ModeloPrecio:
-    """Tres LightGBM sobre el logaritmo del valor: centro, límite bajo y límite alto."""
+    """LightGBM sobre el logaritmo del valor, y otro que aprende cuánto suele fallar."""
 
     def ajustar(self, entrena, valida):
-        """Usa `valida` para fijar el número de árboles y calibrar el rango; luego
-        reentrena con todo. `valida` debe ser posterior a `entrena`."""
+        """`valida`, posterior a `entrena`, fija el número de árboles y calibra el
+        rango. Luego se reentrena con todo."""
         niveles = niveles_de(entrena)
-        dv = matriz(valida, niveles)
-        yv = np.log(valida["valor"].to_numpy())
-        rondas, pv = {}, {}
-        for nombre, objetivo in OBJETIVOS.items():
-            a = lgb.Dataset(matriz(entrena, niveles), np.log(entrena["valor"]))
-            b = lgb.Dataset(dv, yv, reference=a)
-            m = lgb.train(PARAMETROS | objetivo, a, 1500, [b],
-                          callbacks=[lgb.early_stopping(50, verbose=False)])
-            rondas[nombre], pv[nombre] = m.best_iteration, m.predict(dv)
+        xe, ye = matriz(entrena, niveles), np.log(entrena["valor"].to_numpy())
+        xv, yv = matriz(valida, niveles), np.log(valida["valor"].to_numpy())
+        a = lgb.Dataset(xe, ye)
+        m = lgb.train(CENTRO, a, 1500, [lgb.Dataset(xv, yv, reference=a)],
+                      callbacks=[lgb.early_stopping(50, verbose=False)])
+        resto = yv - m.predict(xv)
 
-        # Cuánto hay que ensanchar el rango para cubrir el 80 % de la validación.
-        falta = np.maximum(pv["bajo"] - yv, yv - pv["alto"])
-        self.margen = float(np.quantile(falta, COBERTURA))
+        # La duda se aprende en media validación y el rango se calibra en la otra.
+        mitad = np.random.default_rng(1).random(len(xv)) < 0.5
+        g = lgb.train(DUDA, lgb.Dataset(xv[mitad], np.abs(resto[mitad])), 60)
+        r = resto[~mitad] / np.maximum(g.predict(xv[~mitad]), DUDA_MINIMA)
+        cola = (1 - COBERTURA) / 2
+        self.factores = [float(q) for q in np.quantile(r, [cola, 1 - cola])]
 
         todo = pd.concat([entrena, valida], ignore_index=True)
         self.niveles = niveles_de(todo)
         self.fichas = fichas_de(todo)
         x, y = matriz(todo, self.niveles), np.log(todo["valor"])
+        gv = lgb.Dataset(matriz(valida, self.niveles), np.abs(resto))
         self.modelos = {
-            n: lgb.train(PARAMETROS | o, lgb.Dataset(x, y), rondas[n])
-            for n, o in OBJETIVOS.items()
+            "centro": lgb.train(CENTRO, lgb.Dataset(x, y), m.best_iteration),
+            "duda": lgb.train(DUDA, gv, 60),
         }
         return self
 
     def predecir(self, d):
         x = matriz(d, self.niveles)
-        p = {n: m.predict(x) for n, m in self.modelos.items()}
-        r = pd.DataFrame({
-            "bajo": np.exp(p["bajo"] - self.margen),
-            "centro": np.exp(p["centro"]),
-            "alto": np.exp(p["alto"] + self.margen),
+        centro = self.modelos["centro"].predict(x)
+        duda = np.maximum(self.modelos["duda"].predict(x), DUDA_MINIMA)
+        bajo, alto = self.factores
+        return pd.DataFrame({
+            "bajo": np.exp(centro + min(bajo, 0) * duda),
+            "centro": np.exp(centro),
+            "alto": np.exp(centro + max(alto, 0) * duda),
         }, index=d.index)
-        r["bajo"] = r[["bajo", "centro"]].min(axis=1)
-        r["alto"] = r[["alto", "centro"]].max(axis=1)
-        return r
 
     def guardar(self, carpeta):
         carpeta = Path(carpeta)
         carpeta.mkdir(parents=True, exist_ok=True)
         for n, m in self.modelos.items():
             (carpeta / f"{n}.txt").write_text(m.model_to_string(), "utf-8")
-        meta = {"niveles": self.niveles, "margen": self.margen, "fichas": self.fichas}
+        meta = {"niveles": self.niveles, "factores": self.factores, "fichas": self.fichas}
         (carpeta / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
 
     @classmethod
@@ -101,10 +105,10 @@ class ModeloPrecio:
         carpeta = Path(carpeta)
         yo = cls()
         meta = json.loads((carpeta / "meta.json").read_text("utf-8"))
-        yo.niveles, yo.margen, yo.fichas = meta["niveles"], meta["margen"], meta["fichas"]
+        yo.niveles, yo.factores, yo.fichas = meta["niveles"], meta["factores"], meta["fichas"]
         # model_str evita fallos de LightGBM con tildes en rutas de Windows.
         yo.modelos = {
             n: lgb.Booster(model_str=(carpeta / f"{n}.txt").read_text("utf-8"))
-            for n in OBJETIVOS
+            for n in ("centro", "duda")
         }
         return yo

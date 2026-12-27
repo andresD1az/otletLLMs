@@ -1,4 +1,6 @@
 pandas>=2.2
 numpy>=1.26
 lightgbm>=4.3
+scikit-learn>=1.5,<1.14
+statsmodels>=0.14
 pytest>=8

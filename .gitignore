@@ -7,4 +7,4 @@ modelos/
 __pycache__/
 .venv/
 .pytest_cache/
-web/modelo.json
+web/datos/
