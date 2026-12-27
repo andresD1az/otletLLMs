@@ -1,3 +1,4 @@
+const Quindio = {}; // lo que comparte con asistente.js
 {
 const $ = i => document.getElementById(i);
 const num = (v, d = 0) => v.toLocaleString("es-CO", { maximumFractionDigits: d });
@@ -11,9 +12,9 @@ const semana = f => dia(f).toLocaleDateString("es-CO", { day: "numeric", month: 
 const trimestre = f => `el trimestre ${dia(f).getMonth() / 3 + 1} de ${dia(f).getFullYear()}`;
 
 const TEMAS = [
-  ["inicio", "Resultados"], ["contratos", "Contratos"], ["negocios", "Negocios"], ["internet", "Internet"],
+  ["asistente", "Asistente"], ["contratos", "Contratos"], ["negocios", "Negocios"], ["internet", "Internet"],
   ["vuelos", "Vuelos"], ["temperatura", "Temperatura"], ["dengue", "Dengue"], ["hurtos", "Hurtos"],
-  ["siniestros", "Siniestros"], ["cosechas", "Cosechas"], ["colegios", "Colegios"],
+  ["siniestros", "Siniestros"], ["cosechas", "Cosechas"], ["colegios", "Colegios"], ["inicio", "Qué tan bien aciertan"],
 ];
 
 const SERIES = {
@@ -57,7 +58,8 @@ const SERIES = {
 const guardados = {};
 const cargar = n => guardados[n] ??= fetch(`datos/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 const redibujar = {};
-let actual = "inicio", previo = {};
+Object.assign(Quindio, { cargar, num, limpio, hoy: () => hoy() });
+let actual = "asistente", previo = {};
 
 function llenar(sel, opciones, valor) {
   sel.replaceChildren(...opciones.map(([v, t]) => new Option(t, v)));
@@ -103,6 +105,7 @@ const hoy = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); r
 const leerValor = () => Number($("valor").value.replace(/\D/g, ""));
 const estado = () => Object.fromEntries([...CAMPOS, "texto"].map(c => [c, $(c).value]));
 let precio;
+Quindio.NOMBRES = NOMBRES;
 
 function modalidades() {
   const m = precio.modalidades[$("entidad").value];
@@ -297,13 +300,13 @@ async function verColegios() {
 }
 
 // ---------- Navegación ----------
-const VER = { inicio: verInicio, contratos: verContratos, negocios: verNegocios, colegios: verColegios };
+const VER = { asistente: () => {}, inicio: verInicio, contratos: verContratos, negocios: verNegocios, colegios: verColegios };
 redibujar.contratos = () => precio && calcular();
 async function ir() {
   const h = location.hash.slice(1);
-  actual = TEMAS.some(t => t[0] === h) ? h : "inicio";
+  actual = TEMAS.some(t => t[0] === h) ? h : "asistente";
   for (const a of $("temas").children) a.toggleAttribute("aria-current", a.hash === "#" + actual);
-  for (const v of ["inicio", "contratos", "negocios", "serie", "colegios"]) $("v-" + v).hidden = v !== (SERIES[actual] ? "serie" : actual);
+  for (const v of ["asistente", "inicio", "contratos", "negocios", "serie", "colegios"]) $("v-" + v).hidden = v !== (SERIES[actual] ? "serie" : actual);
   try { await (SERIES[actual] ? verSerie(actual) : VER[actual]()); }
   catch (e) {
     console.error(e);
@@ -330,10 +333,12 @@ addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidt
 const iniciar = d => {
   try { previo = JSON.parse(localStorage.getItem("modelos-quindio")) ?? {}; } catch {}
   delete previo.fecha;
-  previo = { ...previo, ...d };
+  const { asistente, ...campos } = d ?? {};
+  previo = { ...previo, ...campos };
+  Quindio.asistente?.volver(asistente);
   ir();
 };
 const hot = window.claude?.hot;
-hot?.snapshot?.(foto);
-hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data);
+hot?.snapshot?.(() => ({ ...foto(), asistente: Quindio.asistente?.foto() }));
+addEventListener("DOMContentLoaded", () => hot?.ready ? hot.ready(iniciar) : iniciar(hot?.data));
 }

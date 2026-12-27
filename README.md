@@ -17,6 +17,14 @@ python -m pytest                               # pruebas del código
 
 `python construir_web.py --solo vuelos` rehace uno solo. `web/datos/` se genera y no se sube.
 
+## Asistente
+
+La página abre con un asistente que hace tareas: revisa listas de contratos en Excel o CSV, busca códigos CIIU, consulta pronósticos y escribe documentos en Word. Claude entiende el pedido y redacta; los números salen de los modelos de este repositorio, que corren en el navegador.
+
+- El asistente necesita que la página se abra como artefacto en claude.ai. En `localhost` solo funcionan los botones de la tabla y las demás vistas.
+- Al escribirle, Claude recibe los títulos, las tres primeras filas de la tabla y el resumen del resultado. Los botones "Revisar precios" y "Buscar códigos CIIU" no envían nada.
+- Leer Excel y crear Word usa SheetJS y docx, cargados de internet.
+
 ## Resultados
 
 Cada modelo se compara con una regla simple en datos que no vio al entrenar.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Modelos IA del Quindío</title>
-<meta name="claude:search" content="Tablero interactivo con once modelos entrenados con datos públicos del Quindío: precio de contratos, clasificador de negocios por texto, internet, vuelos de El Edén, temperatura, dengue, hurtos, siniestros viales, cosechas y puntajes Saber 11. Cada vista tiene gráficas, pronóstico con rango y el error medido frente a una regla simple. Página blanca con planos grises y amarillo. También incluye la calculadora de contratos SECOP.">
+<meta name="claude:search" content="Asistente que hace tareas con modelos entrenados con datos públicos del Quindío. Revisa listas de contratos en Excel o CSV y marca los precios fuera de lo normal, busca códigos CIIU, consulta pronósticos y escribe documentos en Word. También tiene calculadora de contratos SECOP, clasificador de negocios y gráficas de internet, vuelos, temperatura, dengue, hurtos, siniestros, cosechas y Saber 11. Página blanca con planos grises y amarillo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
@@ -65,13 +65,56 @@ path{fill:none;stroke-width:2.5;stroke-linejoin:round}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 button{min-height:44px;padding:8px 14px;font:inherit;font-weight:500;color:var(--bg);background:var(--ink);border:0;cursor:pointer}
 a{color:inherit}
-@media(max-width:680px){.dos,.mitad,.tres{grid-template-columns:minmax(0,1fr)}.fila{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.4em;gap:8px;font-size:15px}.mejora{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px}svg{height:270px}}
+.charla{display:grid;gap:18px}
+.tareas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.tareas button{display:block;text-align:left;padding:14px 16px;background:var(--bg);color:var(--ink);font-size:18px;line-height:1.25}
+.tareas button:hover{background:var(--sun);color:#111}
+small{display:block;font-size:14px;font-weight:400;margin-top:4px}
+#a-charla{display:grid;gap:14px}#a-charla:empty{display:none}
+.turno{max-width:840px;overflow-wrap:anywhere}
+.yo{justify-self:end;background:var(--ink);color:var(--bg);padding:10px 16px;white-space:pre-wrap}
+.ia{background:var(--bg);padding:16px 18px;width:100%;display:grid;gap:12px}
+.ia .texto{display:grid;gap:8px}.ia .texto:empty{display:none}
+ul{margin:0;padding-left:22px;max-width:68ch}h4{font-size:17px;line-height:1.3;font-weight:600;margin:0}
+.estado{color:var(--soft)}.falla{font-weight:600}
+.tarjeta{border:1px solid var(--ink);padding:14px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.tarjeta .chips{margin-top:0}
+.desliza{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-top:1px solid var(--reja);vertical-align:top;overflow-wrap:normal}td:nth-child(n+3){white-space:nowrap}td:nth-child(2){min-width:150px}th{border:0;font-weight:600}
+textarea{width:100%;font:inherit;padding:10px 12px;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:0;resize:vertical}
+.hoja{height:340px}
+#a-forma{gap:0}
+.suave{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}.parar{background:var(--sun);color:#111}
+button:disabled{opacity:.6}
+@media(max-width:680px){.tareas{grid-template-columns:minmax(0,1fr)}.dos,.mitad,.tres{grid-template-columns:minmax(0,1fr)}.fila{grid-template-columns:minmax(0,8em) minmax(0,1fr) 6.4em;gap:8px;font-size:15px}.mejora{grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px}svg{height:270px}}
 </style></head><body>
 <header><h1>Modelos IA del Quindío</h1></header>
 <nav aria-label="Modelos"><div id="temas"></div></nav>
 
 <main>
-<section id="v-inicio">
+<section id="v-asistente">
+<div class="plano"><div class="charla">
+<div id="a-inicio"><h2>Dime qué necesitas y lo hago</h2>
+<p>Reviso precios de contratos, busco códigos CIIU, consulto pronósticos y escribo documentos. Los números salen de los modelos entrenados con datos del Quindío.</p>
+<div class="tareas">
+<button type="button" id="a-ejemplo">Revisar una lista de contratos de ejemplo<small>Compara cada valor con lo normal y te da un Excel</small></button>
+<button type="button" data-pedido="La Alcaldía de Calarcá quiere contratar apoyo administrativo por 4 meses. ¿Cuánto debería pagar? Escríbeme la justificación del precio en un documento.">Justificar el precio de un contrato<small>Calcula el valor y escribe el documento en Word</small></button>
+<button type="button" data-pedido="Voy a abrir un negocio de venta de arepas y jugos con domicilios. ¿Qué código CIIU me sirve y qué pasos siguen para registrarlo?">Registrar un negocio<small>Busca el código CIIU y te dice qué sigue</small></button>
+<button type="button" data-pedido="Tengo un hotel pequeño cerca de Armenia. Con el pronóstico de pasajeros de El Edén, hazme un plan de personal y promociones para los próximos meses, en un documento.">Planear con un pronóstico<small>Usa los pasajeros esperados en El Edén</small></button>
+</div></div>
+<div id="a-charla" aria-live="polite"></div>
+<div id="a-adjunto" hidden><p id="a-nombre"></p><div class="chips"><button type="button" id="a-revisar">Revisar precios</button><button type="button" id="a-ciiu">Buscar códigos CIIU</button><button type="button" id="a-quitar" class="suave">Quitar tabla</button></div></div>
+<p id="a-aviso" class="nota" role="status"></p>
+<form id="a-forma"><label for="a-pedido">Tu pedido</label><textarea id="a-pedido" rows="2" placeholder="Escribe, o pega una tabla de Excel"></textarea>
+<div class="chips"><button id="a-enviar">Enviar</button><button type="button" id="a-adjuntar" class="suave">Adjuntar Excel o CSV</button><button type="button" id="a-nueva" class="suave">Empezar de nuevo</button></div>
+<input type="file" id="a-archivo" accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm" hidden></form>
+</div></div>
+<div class="pie"><div class="mitad">
+<div><h3>Qué hace cada parte</h3><p>Claude entiende tu pedido, elige el modelo y redacta. Los modelos entrenados con datos del Quindío ponen los números. Usa tu cuenta de Claude y consume de tu límite de uso.</p></div>
+<div><h3>Qué pasa con tu tabla</h3><p>Se revisa en esta página. Si le escribes al asistente, Claude recibe los títulos, las tres primeras filas y el resumen, con los contratos más altos. Los botones de la tabla no envían nada.</p></div>
+</div></div></section>
+
+<section id="v-inicio" hidden>
 <div class="plano"><div><h2 id="i-titulo">Cargando los resultados…</h2>
 <p>Cada modelo predijo datos que no había visto. La barra muestra cuánto cambia el error de la IA frente a una regla simple, como repetir el último dato. Toca un modelo para usarlo.</p>
 <div id="i-barras" style="margin-top:24px"></div></div></div>
@@ -143,5 +186,5 @@ a{color:inherit}
 </main>
 
 <script src="modelo.js"></script><script src="negocios.js"></script><script src="graficas.js"></script>
-<script src="pagina.js"></script>
+<script src="tablas.js"></script><script src="pagina.js"></script><script src="asistente.js"></script>
 </body></html>
