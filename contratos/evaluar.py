@@ -8,7 +8,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
-from .datos import leer, limpiar
+from .datos import leer, limpiar, para_modelo
 from .modelo import ModeloPrecio, Referencia
 
 INICIO_PRUEBA = "2026-01-01"
@@ -39,12 +39,13 @@ def evaluar(d):
     base = pd.Series(referencia.predecir(prueba), prueba.index)
     pred = modelo.predecir(prueba)
 
-    servicios = prueba["tipo_de_contrato"] == "Prestación de servicios"
+    dias = prueba["dias"]
     grupos = {
-        "Todos": servicios | ~servicios,
+        "Todos": dias > 0,
         "Sin modificar": ~prueba["modificado"],
-        "Prestación de servicios": servicios,
-        "Otros tipos": ~servicios,
+        "15 a 60 días": dias <= 60,
+        "61 a 180 días": dias.between(61, 180),
+        "181 a 365 días": dias > 180,
     }
     filas = []
     for grupo, g in grupos.items():
@@ -62,7 +63,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("datos", help="contratacion.zip o secop_ii_contratos.csv")
     a = p.parse_args()
-    d = limpiar(leer(a.datos))
+    d = para_modelo(limpiar(leer(a.datos)))
     print(f"{len(d):,} contratos útiles")
     print(evaluar(d).round(1).to_string(index=False, float_format="{:,.1f}".format))
 
